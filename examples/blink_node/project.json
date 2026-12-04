@@ -1,0 +1,45 @@
+{
+  "title": {"en": "Blink Node", "ko": "점멸 노드"},
+  "subtitle": "Firmware 0.1",
+  "languages": ["en", "ko"],
+  "verified": {"en": "Example only. Not built or run.", "ko": "예제 코드. 빌드·실행 안 함."},
+  "top": "overview",
+  "diagrams": {
+    "overview": {
+      "kind": "state",
+      "title": {"en": "Overview", "ko": "전체 흐름"},
+      "nodes": [
+        {"id": "boot", "title": {"en": "Boot", "ko": "부팅"}, "lines": [{"en": "entry: set up the board", "ko": "entry: 보드 초기화"}], "code": {"file": "main.c", "find": "board_init();", "lines": 1}},
+        {"id": "read", "title": {"en": "Read sensor", "ko": "센서 읽기"}, "child": "loop", "code": {"file": "main.c", "find": "while (1)", "lines": 12}},
+        {"id": "retry", "title": {"en": "Wait and retry", "ko": "대기 후 재시도"}, "lines": ["during: 100 ms"], "code": {"file": "main.c", "find": "fail_count++;", "lines": 3}},
+        {"id": "show", "title": {"en": "Show result", "ko": "결과 표시"}, "lines": [{"en": "entry: set LED, wait 1 s", "ko": "entry: LED 설정, 1초 대기"}], "code": {"file": "main.c", "find": "report(value);", "lines": 2}}
+      ],
+      "edges": [
+        {"from": "boot", "to": "read", "label": {"en": "init done", "ko": "초기화 완료"}},
+        {"from": "read", "to": "retry", "label": {"en": "read failed", "ko": "읽기 실패"}},
+        {"from": "read", "to": "show", "label": {"en": "read ok", "ko": "읽기 성공"}},
+        {"from": "retry", "to": "read", "label": "100 ms"},
+        {"from": "show", "to": "read", "label": "1 s"}
+      ]
+    },
+    "loop": {
+      "kind": "flow",
+      "title": {"en": "One loop pass", "ko": "루프 1회"},
+      "nodes": [
+        {"id": "r", "title": {"en": "Read the sensor", "ko": "센서 값 읽기"}, "code": {"file": "main.c", "find": "sensor_read(&value)"}},
+        {"id": "ok", "shape": "decision", "title": {"en": "Read ok?", "ko": "성공?"}, "code": {"file": "main.c", "find": "if (!sensor_read"}},
+        {"id": "led", "title": {"en": "LED on if over the limit", "ko": "기준 초과 시 LED 켜기"}, "code": {"file": "main.c", "find": "led_set(value > LIMIT);"}},
+        {"id": "fail", "title": {"en": "Count the failure", "ko": "실패 횟수 증가"}, "code": {"file": "main.c", "find": "fail_count++;"}},
+        {"id": "end", "shape": "end", "title": {"en": "Next pass", "ko": "다음 루프"}, "no_code": {"en": "end of the loop body", "ko": "루프 본문 끝"}}
+      ],
+      "edges": [
+        {"from": "r", "to": "ok"},
+        {"from": "ok", "to": "led", "label": {"en": "yes", "ko": "예"}},
+        {"from": "ok", "to": "fail", "label": {"en": "no", "ko": "아니오"}},
+        {"from": "led", "to": "end"},
+        {"from": "fail", "to": "end"}
+      ]
+    }
+  },
+  "gaps": [{"en": "board_init() and sensor_read() are not in this folder.", "ko": "board_init(), sensor_read() 구현은 이 폴더에 없음."}]
+}
